@@ -122,3 +122,20 @@ Không đổi được mã tình huống sau khi tạo (tiến độ, tem của 
   Dòng nào không chơi được (thiếu nhân vật, thiếu ý chính…) bị bỏ qua; Bậc 1 thiếu thẻ từ thì chuyển sang Bậc 2.
 - Các quy tắc kiểm tra (`scenarioProblems`, `readingProblem`, `tilesMatch`…) nằm trong `src/data/sheetFormat.js`,
   dùng chung với bước nhập Google Sheet.
+
+
+---
+
+## Góp ý của người dùng
+
+Mọi người (kể cả chưa đăng nhập) gửi góp ý bằng nút **Góp ý**: thanh bên trên máy tính, biểu tượng bút trên thanh trên cùng ở điện thoại.
+Web tự gửi kèm trang đang mở, loại máy, kích thước màn hình và thời gian.
+
+**Cài đặt một lần:** Supabase > SQL Editor, dán toàn bộ `supabase/feedback.sql`, bấm **Run** (cần chạy `content.sql` trước).
+Chưa chạy thì nút vẫn hiện nhưng báo "chức năng góp ý chưa được bật" và gợi ý gửi email.
+
+**Xem góp ý:** Quản lý nội dung > tab **Góp ý** (chỉ quản trị viên thấy). Lọc theo loại và trạng thái, đổi trạng thái
+Mới / Đã xem / Đã sửa, hoặc xóa.
+
+**Chống phá:** mỗi trình duyệt gửi tối đa 3 góp ý trong 5 phút; máy chủ nhận tối đa 30 góp ý mỗi phút cho cả web và 5 mỗi phút cho một tài khoản;
+nội dung tối đa 1.000 ký tự. Người gửi không đọc được góp ý nào (kể cả của chính mình).

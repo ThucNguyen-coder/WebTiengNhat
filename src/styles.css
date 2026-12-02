@@ -290,6 +290,12 @@ ruby rt { font-size: 0.42em; font-weight: 500; color: var(--ink-2); letter-spaci
   .topbar-stats .icon-btn { width: 40px; height: 40px; }
   .topbar-theme { display: none; }
 }
+/* Màn rất hẹp (≤400px, đa số điện thoại): chỉ giữ logo, ẩn chữ KONNICHIWA để chuỗi ngày, điểm và các nút luôn vừa. */
+@media (max-width: 400px) {
+  .topbar-mobile .brand-name { display: none; }
+  .topbar-mobile .brand-mark { width: 36px; }
+  .topbar-stats { gap: 6px; }
+}
 
 /* ============ Hanko stamp (signature) ============ */
 .hanko {
