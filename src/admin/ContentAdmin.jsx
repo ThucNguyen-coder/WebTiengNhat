@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowUp, ArrowDown, Plus, PencilSimple, Trash, Check, X, Eye,
-  DownloadSimple, UserPlus, Star, Info, BookOpen, Envelope,
+  DownloadSimple, UserPlus, Star, Info, BookOpen, Envelope, NotePencil,
 } from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth';
 import { authEnabled } from '../lib/supabase';
@@ -14,6 +14,7 @@ import * as api from '../lib/contentAdmin';
 import { useEditorRole } from '../lib/useEditorRole';
 import { StatusChip, Field, TONE_NAMES, LEVELS } from './shared';
 import RelayAdmin from './RelayAdmin';
+import FeedbackAdmin from './FeedbackAdmin';
 import './admin.css';
 
 function Gate({ title, children }) {
@@ -106,7 +107,7 @@ function Editor({ role, email }) {
   const top = (
     <>
       <Head role={role} />
-      <Tabs tab={tab} pick={pickTab} />
+      <Tabs tab={tab} pick={pickTab} role={role} />
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -116,6 +117,15 @@ function Editor({ role, email }) {
       <p className="ad-note" role="status" aria-live="polite">{note}</p>
     </>
   );
+
+  if (tab === 'feedback' && role === 'admin') {
+    return (
+      <div className="page ad">
+        {top}
+        <FeedbackAdmin flash={flash} setError={setError} />
+      </div>
+    );
+  }
 
   if (tab === 'relay') {
     return (
@@ -199,10 +209,11 @@ function Head({ role }) {
   );
 }
 
-function Tabs({ tab, pick }) {
+function Tabs({ tab, pick, role }) {
   const items = [
     { id: 'topics', label: 'Chủ đề & từ vựng', Icon: BookOpen },
     { id: 'relay', label: 'Truyền tin', Icon: Envelope },
+    ...(role === 'admin' ? [{ id: 'feedback', label: 'Góp ý', Icon: NotePencil }] : []),
   ];
   return (
     <div className="ad-tabs" role="tablist" aria-label="Loại nội dung">

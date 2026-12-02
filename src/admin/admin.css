@@ -197,3 +197,27 @@
   .ad-topic-main .ad-chip { display: none; }
   .ad-mobile-only { display: inline; }
 }
+
+/* Góp ý tab */
+.fbad-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.fbad-filters select, .fbad-actions select { min-height: 40px; width: auto; }
+.fbad-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fbad-item { border: 2px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.fbad-item.is-new { border-color: var(--ai); }
+.fbad-item.is-fixed { opacity: 0.7; }
+.fbad-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fbad-kind--bug { background: var(--shu-tint); color: var(--shu-deep); }
+.fbad-kind--hard { background: var(--yamabuki-tint); color: var(--ink); }
+.fbad-kind--idea { background: var(--matcha-tint); color: var(--matcha-deep); }
+.fbad-msg { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fbad-meta { margin: 0; display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); }
+.fbad-meta div { display: flex; gap: 6px; min-width: 0; }
+.fbad-meta dt { font-weight: 700; flex: none; width: 48px; }
+.fbad-meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fbad-email { user-select: all; }
+.fbad-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ad .small { font-size: 13px; }
+@media (max-width: 480px) {
+  .ad-tabs { overflow-x: auto; }
+  .ad-tab { white-space: nowrap; flex: none; }
+}

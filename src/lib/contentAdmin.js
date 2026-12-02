@@ -11,6 +11,9 @@ export function explain(error) {
   if ((code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) && /content_relay/.test(msg)) {
     return 'Chưa có bảng Truyền tin trên Supabase. Người quản trị cần chạy tệp supabase/relay.sql trong SQL Editor.';
   }
+  if ((code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) && /feedback/.test(msg)) {
+    return 'Chưa có bảng góp ý trên Supabase. Người quản trị cần chạy tệp supabase/feedback.sql trong SQL Editor.';
+  }
   if (code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) {
     return 'Chưa có bảng nội dung trên Supabase. Người quản trị cần chạy tệp supabase/content.sql trong SQL Editor.';
   }
@@ -136,3 +139,13 @@ export async function importScenarios(scenarios) {
   ok(await supabase.from('content_relay').upsert(rows, { onConflict: 'id', ignoreDuplicates: true }));
   return rows.length;
 }
+
+/* ---------- feedback (admins only, see supabase/feedback.sql) ---------- */
+
+export const listFeedback = async () =>
+  fetchAll(() => supabase.from('feedback').select('*').order('created_at', { ascending: false }));
+
+export const setFeedbackStatus = async (id, status) =>
+  ok(await supabase.from('feedback').update({ status }).eq('id', id));
+
+export const deleteFeedback = async (id) => ok(await supabase.from('feedback').delete().eq('id', id));

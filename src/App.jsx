@@ -16,6 +16,7 @@ import RelayList from './relay/RelayList';
 import RelayPlay from './relay/RelayPlay';
 import ThemeToggle from './components/ThemeToggle';
 import { SidebarAccount, TopbarAccount, AuthToast } from './components/Account';
+import FeedbackButton from './components/Feedback';
 
 // Only teachers open this page, so it is downloaded on demand.
 const ContentAdmin = lazy(() => import('./admin/ContentAdmin'));
@@ -86,6 +87,7 @@ export default function App() {
           ))}
         </nav>
         <div className="nav-spacer" />
+        <FeedbackButton variant="nav" />
         <ThemeToggle variant="nav" />
         <SidebarAccount />
         <a href="#/settings" className="nav-item" aria-current={current === 'settings' ? 'page' : undefined}>
@@ -110,6 +112,7 @@ export default function App() {
             </span>
             <TopbarAccount />
             <span className="topbar-theme"><ThemeToggle /></span>
+            <FeedbackButton />
             <a href="#/settings" className="icon-btn" aria-label="Cài đặt">
               <GearSix size={22} weight="bold" aria-hidden="true" />
             </a>
