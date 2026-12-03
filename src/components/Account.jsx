@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { GoogleLogo, SignOut, UserCircle, CloudCheck, CloudArrowUp, CloudSlash, Warning } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { SignOut, UserCircle, CloudCheck, CloudArrowUp, CloudSlash, Warning, X, DeviceMobile, Stamp } from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth';
 import { useProgress } from '../lib/store';
 import './account.css';
@@ -27,18 +27,96 @@ export function Avatar({ size = 32 }) {
   );
 }
 
-export function GoogleButton({ block = false, small = false, label = 'Đăng nhập bằng Google' }) {
-  const { signInWithGoogle, loading } = useAuth();
+// Google's own four-colour "G", as its sign-in branding guidelines ask for.
+function GoogleG({ size = 20 }) {
   return (
-    <button
-      type="button"
-      className={`btn acc-google${block ? ' btn--block' : ''}${small ? ' btn--sm' : ''}`}
-      onClick={signInWithGoogle}
-      disabled={loading}
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
+
+// Every "Đăng nhập" button opens this small window first, so people know what happens
+// before they are sent to Google's page.
+export function SignInDialog({ onClose }) {
+  const { signInWithGoogle, loading } = useAuth();
+  const ref = useRef(null);
+  const gRef = useRef(null);
+  const [going, setGoing] = useState(false);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+    gRef.current?.focus(); // showModal() would otherwise focus the close button first
+    const onCancel = (e) => { e.preventDefault(); onClose(); };
+    d?.addEventListener('cancel', onCancel);
+    return () => d?.removeEventListener('cancel', onCancel);
+  }, [onClose]);
+
+  const go = async () => {
+    setGoing(true);
+    await signInWithGoogle(); // on success the browser leaves for Google; on error auth shows a message
+    setGoing(false);
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      className="acc-dialog"
+      aria-labelledby="acc-dialog-title"
+      onClick={(e) => { if (e.target === ref.current) onClose(); }}
     >
-      <GoogleLogo size={small ? 18 : 20} weight="bold" aria-hidden="true" />
-      {label}
-    </button>
+      <div className="acc-dialog-box">
+        <button type="button" className="icon-btn acc-dialog-close" aria-label="Đóng" onClick={onClose}>
+          <X size={20} weight="bold" aria-hidden="true" />
+        </button>
+        <img className="acc-dialog-logo" src="/logo-mark.png" alt="" width="195" height="148" />
+        <h2 id="acc-dialog-title">Đăng nhập Konnichiwa</h2>
+        <ul className="acc-dialog-perks">
+          <li><CloudCheck size={20} weight="bold" aria-hidden="true" />Lưu điểm, chuỗi ngày học và từ đã ôn</li>
+          <li><DeviceMobile size={20} weight="bold" aria-hidden="true" />Học tiếp trên điện thoại hay máy khác</li>
+          <li><Stamp size={20} weight="bold" aria-hidden="true" />Giữ dấu ga và tem thư đã sưu tầm</li>
+        </ul>
+
+        <button ref={gRef} type="button" className="acc-gbtn" onClick={go} disabled={loading || going}>
+          <GoogleG size={20} />
+          <span>{going ? 'Đang chuyển sang Google…' : 'Tiếp tục với Google'}</span>
+        </button>
+        <p className="acc-dialog-note">
+          Bạn sẽ sang trang của Google để chọn tài khoản. Konnichiwa không thấy mật khẩu của bạn, chỉ nhận tên, email và ảnh đại diện.
+        </p>
+        <p className="acc-dialog-note">
+          Khi đăng nhập, bạn đồng ý với <a href="/dieu-khoan.html">Điều khoản</a> và <a href="/chinh-sach.html">Chính sách quyền riêng tư</a>.
+        </p>
+
+        <div className="acc-dialog-later">
+          <span>Chưa muốn đăng nhập? Bạn vẫn học bình thường, tiến độ lưu trên máy này.</span>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>Để sau</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export function GoogleButton({ block = false, small = false, label = 'Đăng nhập' }) {
+  const { loading } = useAuth();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className={`btn acc-google${block ? ' btn--block' : ''}${small ? ' btn--sm' : ''}`}
+        onClick={() => setOpen(true)}
+        disabled={loading}
+      >
+        <UserCircle size={small ? 18 : 20} weight="bold" aria-hidden="true" />
+        {label}
+      </button>
+      {open && <SignInDialog onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -67,7 +145,7 @@ export function SidebarAccount() {
     return (
       <div className="acc-side">
         <p className="acc-side-note">Đăng nhập để giữ tiến độ trên mọi thiết bị.</p>
-        <GoogleButton block small label="Đăng nhập Google" />
+        <GoogleButton block small />
       </div>
     );
   }
@@ -82,11 +160,22 @@ export function SidebarAccount() {
 // Icon for the phone top bar.
 export function TopbarAccount() {
   const { enabled, user, loading } = useAuth();
+  const [open, setOpen] = useState(false);
   if (!enabled || loading) return null;
+  if (user) {
+    return (
+      <a className="icon-btn acc-top" href="#/settings" aria-label="Tài khoản của bạn">
+        <Avatar size={28} />
+      </a>
+    );
+  }
   return (
-    <a className="icon-btn acc-top" href="#/settings" aria-label={user ? 'Tài khoản của bạn' : 'Đăng nhập'}>
-      {user ? <Avatar size={28} /> : <UserCircle size={24} weight="bold" aria-hidden="true" />}
-    </a>
+    <>
+      <button type="button" className="icon-btn acc-top" aria-label="Đăng nhập" onClick={() => setOpen(true)}>
+        <UserCircle size={24} weight="bold" aria-hidden="true" />
+      </button>
+      {open && <SignInDialog onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -99,9 +188,6 @@ export function SignInPrompt() {
       <h3>Giữ tiến độ của bạn</h3>
       <p className="muted">Hiện tiến độ chỉ nằm trên trình duyệt này. Đăng nhập để học tiếp trên điện thoại hay máy khác.</p>
       <GoogleButton block small />
-      <p className="muted acc-legal">
-        Khi đăng nhập, bạn đồng ý với <a href="/dieu-khoan.html">Điều khoản</a> và <a href="/chinh-sach.html">Chính sách quyền riêng tư</a>.
-      </p>
     </div>
   );
 }
@@ -130,10 +216,9 @@ export function AccountPanel() {
       ) : !user ? (
         <>
           <p className="muted">
-            Đăng nhập bằng Google để lưu tiến độ, dấu ga và tem thư vào tài khoản. Tiến độ bạn đang có trên trình duyệt này sẽ được giữ và chuyển lên tài khoản.
+            Đăng nhập để lưu tiến độ, dấu ga và tem thư vào tài khoản. Tiến độ bạn đang có trên trình duyệt này sẽ được giữ và chuyển lên tài khoản.
           </p>
           <GoogleButton />
-          <p className="acc-note">Đăng nhập đang trong giai đoạn thử nghiệm: chỉ những tài khoản Google được mời mới dùng được.</p>
         </>
       ) : (
         <>
