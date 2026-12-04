@@ -185,6 +185,10 @@ export function romajiToKana(input) {
 // at the start and end, e.g. 食べる/たべる -> 食(た) + べる.
 export function rubyParts(jp, kana) {
   if (!kana || jp === kana || isKana(jp)) return [{ text: jp }];
+  // Two spellings with one reading (見ます、診ます / みます): give each spelling the reading.
+  if (jp.includes('、') && !kana.includes('、')) {
+    return jp.split('、').flatMap((piece, i) => [...(i ? [{ text: '、' }] : []), ...rubyParts(piece, kana)]);
+  }
   const h = toHiragana(kana);
   const hj = toHiragana(jp);
   let pre = 0;

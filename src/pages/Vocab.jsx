@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { CaretLeft, Cards, ListBullets, ArrowsClockwise, Check, RocketLaunch, Star, ArrowCounterClockwise } from '@phosphor-icons/react';
-import { TOPICS, topicById } from '../data/vocab';
+import { topicById } from '../data/vocab';
 import { useProgress } from '../lib/store';
 import { speak } from '../lib/speech';
 import { Word, SpeakButton } from '../components/Bits';
 import FlashcardDeck from '../components/FlashcardDeck';
 import { TOPIC_ICONS } from '../components/topicIcons';
 import { dueWords, hardWords } from '../lib/review';
+import { topicGroups, useGroup } from '../lib/groups';
+import GroupTabs from '../components/GroupTabs';
 import './vocab.css';
 import './review.css';
 
@@ -16,7 +18,10 @@ export default function Vocab({ topicId }) {
 }
 
 function TopicGrid() {
-  const { learned, review } = useProgress();
+  const { learned, review, completed } = useProgress();
+  const [group, setGroup] = useGroup(completed);
+  const groups = topicGroups();
+  const topics = (groups.find((g) => g.key === group) || groups[0])?.topics || [];
   const due = dueWords(review).length;
   const hard = hardWords(review, 99).length;
   return (
@@ -34,8 +39,10 @@ function TopicGrid() {
           <span className="muted">{hard ? `${hard} từ hay sai · ` : ''}Ôn đúng lúc sắp quên</span>
         </span>
       </a>
+      <GroupTabs groups={groups} value={group} onChange={setGroup} label="Nhóm chủ đề" panelId="topic-grid" />
+      <div id="topic-grid" {...(groups.length > 1 ? { role: 'tabpanel', 'aria-labelledby': `gt-tab-${group}` } : {})}>
       <ul className="topic-grid">
-        {TOPICS.map((t) => {
+        {topics.map((t) => {
           const Icon = TOPIC_ICONS[t.icon] || Star;
           const known = t.words.filter((w) => learned[w.jp]).length;
           return (
@@ -58,6 +65,7 @@ function TopicGrid() {
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }

@@ -2,7 +2,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Trophy, Flag, Heart, X, Pause, Play, SpeakerHigh, SpeakerSlash, Keyboard, RocketLaunch, ArrowCounterClockwise,
 } from '@phosphor-icons/react';
-import { TOPICS, ALL_WORDS, topicById } from '../data/vocab';
+import { ALL_WORDS, topicById } from '../data/vocab';
+import { topicGroups, groupByKey, groupOf, useGroup } from '../lib/groups';
 import { useProgress, go } from '../lib/store';
 import { tokenize, matchRomaji, kanaToRomaji, toHiragana, rubyParts } from '../lib/kana';
 import { speak, blip } from '../lib/speech';
@@ -80,12 +81,23 @@ const STARS = Array.from({ length: 40 }, (_, i) => ({
 export default function SpaceGame({ topicId }) {
   const p = useProgress();
   const [topic, setTopic] = useState(topicId && topicById(topicId) ? topicId : 'all');
+  const [savedGroup, setSavedGroup] = useGroup(p.completed);
+  // A topic from the link (#/game/minna-26) opens its own group without changing the saved one.
+  const [group, setGroupHere] = useState(() => (topicId && topicById(topicId) ? groupOf(topicById(topicId)) : savedGroup));
+  const pickGroup = (key) => {
+    setGroupHere(key);
+    setSavedGroup(key);
+    setTopic('all');
+  };
   const [diff, setDiff] = useState('easy');
   const [phase, setPhase] = useState('menu'); // menu | play | over
   const [summary, setSummary] = useState(null);
 
   useEffect(() => {
-    if (topicId && topicById(topicId)) setTopic(topicId);
+    if (topicId && topicById(topicId)) {
+      setTopic(topicId);
+      setGroupHere(groupOf(topicById(topicId)));
+    }
   }, [topicId]);
 
   const finish = useCallback(
@@ -109,12 +121,12 @@ export default function SpaceGame({ topicId }) {
   return (
     <div className="page game-page">
       {phase === 'play' ? (
-        <Arena topic={topic} diff={diff} onEnd={finish} onQuit={() => setPhase('menu')} />
+        <Arena topic={topic} group={group} diff={diff} onEnd={finish} onQuit={() => setPhase('menu')} />
       ) : (
         <div className="arena arena--static">
           <Starfield />
           {phase === 'menu' && (
-            <Menu topic={topic} setTopic={setTopic} diff={diff} setDiff={setDiff} best={p.gameBest} onStart={() => setPhase('play')} />
+            <Menu topic={topic} setTopic={setTopic} group={group} pickGroup={pickGroup} diff={diff} setDiff={setDiff} best={p.gameBest} onStart={() => setPhase('play')} />
           )}
           {phase === 'over' && summary && (
             <Over s={summary} onAgain={() => setPhase('play')} onMenu={() => setPhase('menu')} />
@@ -144,7 +156,12 @@ const Starfield = memo(function Starfield() {
 // autoFocus làm thẻ tự cuộn xuống tận nút Bắt đầu và mất tiêu đề; focus mà không cuộn.
 const focusNoScroll = (el) => el && el.focus({ preventScroll: true });
 
-function Menu({ topic, setTopic, diff, setDiff, best, onStart }) {
+function Menu({ topic, setTopic, group, pickGroup, diff, setDiff, best, onStart }) {
+  const groups = topicGroups();
+  const current = groupByKey(group) || groups[0];
+  // Minna lessons are numbered: show "26" instead of "Bài 26" so the chips take less room.
+  const lessonNo = (t) => t.id.match(/^minna-(\d+)$/)?.[1];
+  const isMinna = current.topics.every(lessonNo);
   return (
     <div className="g-card g-card--menu" role="dialog" aria-labelledby="g-menu-title">
       <div className="g-menu-body">
@@ -156,15 +173,34 @@ function Menu({ topic, setTopic, diff, setDiff, best, onStart }) {
         </div>
       </div>
 
+      {groups.length > 1 && (
+        <fieldset className="g-field">
+          <legend>Nhóm</legend>
+          <div className="g-chips">
+            {groups.map((g) => (
+              <button key={g.key} className="g-chip" aria-pressed={g.key === current.key} onClick={() => pickGroup(g.key)}>
+                {g.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <fieldset className="g-field">
-        <legend>Chủ đề</legend>
+        <legend>{isMinna ? 'Bài' : 'Chủ đề'}</legend>
         <div className="g-chips">
           <button className="g-chip" aria-pressed={topic === 'all'} onClick={() => setTopic('all')}>
-            Tất cả
+            {groups.length > 1 ? `Cả nhóm ${current.label}` : 'Tất cả'}
           </button>
-          {TOPICS.map((t) => (
-            <button key={t.id} className="g-chip" aria-pressed={topic === t.id} onClick={() => setTopic(t.id)}>
-              {t.title}
+          {current.topics.map((t) => (
+            <button
+              key={t.id}
+              className={`g-chip${isMinna ? ' g-chip--num' : ''}`}
+              aria-pressed={topic === t.id}
+              aria-label={isMinna ? t.title : undefined}
+              onClick={() => setTopic(t.id)}
+            >
+              {isMinna ? lessonNo(t) : t.title}
             </button>
           ))}
         </div>
@@ -235,11 +271,16 @@ function Over({ s, onAgain, onMenu }) {
 
 /* ================= Arena (the actual game) ================= */
 
-function Arena({ topic, diff, onEnd, onQuit }) {
+function Arena({ topic, group, diff, onEnd, onQuit }) {
   const { settings, updateSettings } = useProgress();
   const cfg = DIFF[diff];
-  const topicTitle = topic === 'all' ? 'Tất cả chủ đề' : topicById(topic)?.title;
-  const pool = useMemo(() => (topic === 'all' ? ALL_WORDS : topicById(topic).words), [topic]);
+  const groups = topicGroups();
+  const whole = groups.length > 1 ? groupByKey(group) : null; // "all" = the whole chosen group
+  const topicTitle = topic === 'all' ? (whole ? whole.label : 'Tất cả chủ đề') : topicById(topic)?.title;
+  const pool = useMemo(
+    () => (topic !== 'all' ? topicById(topic).words : whole ? whole.topics.flatMap((t) => t.words) : ALL_WORDS),
+    [topic, whole],
+  );
 
   const arenaRef = useRef(null);
   const inputRef = useRef(null);

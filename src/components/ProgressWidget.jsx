@@ -5,13 +5,14 @@ import { TOPICS, lessonsOf } from '../data/vocab';
 import { useProgress } from '../lib/store';
 import { loadMarks } from '../lib/flashcardProgress';
 import { dueWords } from '../lib/review';
+import { preferGroup, useGroup } from '../lib/groups';
 import './progress.css';
 
 const LEVELS = ['N5', 'N4'];
 
-// Ga tiếp theo theo thứ tự lộ trình: lần lượt từng tuyến, các bài học rồi tới game.
-function nextStation(completed) {
-  for (const topic of TOPICS) {
+// Ga tiếp theo theo thứ tự lộ trình: lần lượt từng tuyến (nhóm đang chọn trước), các bài học rồi tới game.
+function nextStation(completed, group) {
+  for (const topic of preferGroup(TOPICS, group)) {
     const lessons = lessonsOf(topic);
     for (let index = 0; index < lessons.length; index++) {
       if (!completed[`${topic.id}:L${index}`]) return { kind: 'lesson', index, topic };
@@ -23,6 +24,7 @@ function nextStation(completed) {
 
 export default function ProgressWidget() {
   const { learned, completed, streak, review } = useProgress();
+  const [group] = useGroup(completed);
   const due = useMemo(() => dueWords(review).length, [review]);
   const marks = useMemo(loadMarks, []); // đọc lại mỗi lần vào trang chủ
 
@@ -30,7 +32,8 @@ export default function ProgressWidget() {
     const isKnown = (w) => !!learned[w.jp] || marks[w.jp] === 'known';
     const all = TOPICS.flatMap((t) => t.words);
     const byLevel = LEVELS.map((level) => {
-      const words = TOPICS.filter((t) => t.level === level).flatMap((t) => t.words);
+      // Một từ có ở nhiều bài chỉ tính một lần.
+      const words = [...new Map(TOPICS.filter((t) => t.level === level).flatMap((t) => t.words).map((w) => [w.jp, w])).values()];
       return { level, total: words.length, known: words.filter(isKnown).length };
     }).filter((l) => l.total > 0);
     return {
@@ -41,9 +44,11 @@ export default function ProgressWidget() {
     };
   }, [learned, marks]);
 
-  const next = useMemo(() => nextStation(completed), [completed]);
+  const next = useMemo(() => nextStation(completed, group), [completed, group]);
   const nextHref = next && (next.kind === 'lesson' ? `#/lesson/${next.topic.id}/${next.index}` : `#/game/${next.topic.id}`);
-  const nextLabel = next && (next.kind === 'lesson' ? `Bài ${next.index + 1}: ${next.topic.title}` : `Bắn chữ: ${next.topic.title}`);
+  // Chủ đề Minna đã tên "Bài 26", nên ghi "Bài 26, phần 1" thay vì "Bài 1: Bài 26".
+  const lessonLabel = (n) => (/^Bài \d/.test(next.topic.title) ? `${next.topic.title}, phần ${n}` : `Bài ${n}: ${next.topic.title}`);
+  const nextLabel = next && (next.kind === 'lesson' ? lessonLabel(next.index + 1) : `Bắn chữ: ${next.topic.title}`);
 
   return (
     <section className="panel pw" aria-labelledby="pw-title">

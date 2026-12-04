@@ -1,13 +1,20 @@
 // Train-line model: every topic is a "line", every lesson a "station",
 // and the game after the lessons is the interchange station.
 import { TOPICS, lessonsOf } from '../data/vocab';
+import { groupOf } from './groups';
 
-// Two-letter line codes from the topic id (chao-hoi -> CH).
-// Collisions get a third letter or a digit so every code stays unique.
+// Two-letter line codes from the topic id (chao-hoi -> CH); Minna lessons use the lesson
+// number (minna-26 -> M26). Collisions get a third letter or a digit so every code stays unique.
 function makeCodes() {
   const used = new Set();
   const codes = {};
   TOPICS.forEach((t) => {
+    const minna = t.id.match(/^minna-(\d+)$/);
+    if (minna && !used.has(`M${minna[1]}`)) {
+      codes[t.id] = `M${minna[1]}`;
+      used.add(codes[t.id]);
+      return;
+    }
     const parts = t.id.split('-');
     let base = parts.map((p) => p[0]).slice(0, 2).join('').toUpperCase();
     if (base.length < 2) base = t.id.slice(0, 2).toUpperCase();
@@ -27,20 +34,22 @@ export function buildLines() {
   return TOPICS.map((topic, ti) => {
     const lessons = lessonsOf(topic);
     const code = codes[topic.id];
+    // M26 + 01 would read as M2601, so number-ending codes get a dash: M26-01.
+    const stationCode = (n) => `${code}${/\d$/.test(code) ? '-' : ''}${String(n).padStart(2, '0')}`;
     const stations = lessons.map((words, li) => ({
       id: `${topic.id}:L${li}`,
       kind: 'lesson',
       index: li,
-      code: `${code}${String(li + 1).padStart(2, '0')}`,
+      code: stationCode(li + 1),
       label: words[0].jp,
     }));
     stations.push({
       id: `${topic.id}:game`,
       kind: 'game',
-      code: `${code}${String(lessons.length + 1).padStart(2, '0')}`,
+      code: stationCode(lessons.length + 1),
       label: 'Bắn chữ',
     });
-    return { topic, code, order: ti + 1, stations };
+    return { topic, code, group: groupOf(topic), order: ti + 1, stations };
   });
 }
 

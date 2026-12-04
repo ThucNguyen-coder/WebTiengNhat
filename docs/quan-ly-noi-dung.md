@@ -157,7 +157,12 @@ Từ đã xóa, hoặc đã đổi chữ Nhật, sẽ được thêm lại thàn
 2. Bấm **Xuất bản N từ nháp**.
 3. Bật **Xuất bản chủ đề**, bấm **Lưu thay đổi**. Học viên thấy bài ở lần mở web tiếp theo.
 
-Nên mở dần từng bài: bản đồ tuyến chưa chia theo trình độ, xuất bản cả 25 bài một lúc sẽ rất dài.
+**Học viên thấy ở đâu:** bản đồ trang **Học**, **Sổ từ vựng** và menu **Bắn chữ** chia chủ đề thành nhóm:
+**Minna N5** (chủ đề `minna-<số bài>` trình độ N5), **Minna N4** (`minna-<số bài>` trình độ N4) và
+**Chủ đề bổ sung** (mọi chủ đề khác). Nhóm chưa có chủ đề nào đã xuất bản thì không hiện. Mỗi nhóm là một bản đồ
+riêng: thứ tự ga và khóa ga chỉ tính trong nhóm đó. Nhóm học viên chọn được nhớ trên máy, và "Bài hôm nay",
+"Học tiếp" ưu tiên nhóm này. Vì vậy chủ đề Minna mới phải đặt mã đúng dạng `minna-<số bài>` (ví dụ `minna-5`)
+và chọn đúng trình độ.
 
 **Khi trung tâm gửi file Excel mới** (người lập trình): `node scripts/run.mjs scripts/n4-to-sql.mjs "đường dẫn .xlsx"`
 tạo lại file SQL và danh sách cần xem. File SQL chỉ **thêm** từ còn thiếu, không sửa hay xóa từ đã nạp.

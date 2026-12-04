@@ -5,6 +5,7 @@
 //   box: 0..5 (hiển thị 1..6), seen/due: 'YYYY-MM-DD'.
 import { ALL_WORDS, TOPICS, lessonsOf } from '../data/vocab';
 import { buildLines, flattenStations } from './lines';
+import { currentGroup } from './groups';
 
 export const INTERVALS = [1, 2, 4, 7, 15, 30]; // số ngày chờ của từng hộp
 export const REVIEW_MAX = 12; // một lượt ôn tối đa bao nhiêu từ
@@ -119,14 +120,16 @@ const DAILY_NEW = 3;
 const SEC_QUESTION = 15;
 const SEC_INTRO = 20;
 
-// Kế hoạch bài hôm nay: từ đến hạn trước, rồi vài từ mới của ga chưa xong tiếp theo.
-export function planDaily(state, day = today()) {
+// Kế hoạch bài hôm nay: từ đến hạn trước, rồi vài từ mới của ga chưa xong tiếp theo
+// (ưu tiên nhóm tuyến đang chọn trên bản đồ).
+export function planDaily(state, day = today(), group = currentGroup(state.completed)) {
   const due = dueWords(state.review, day);
   const reviews = due.slice(0, DAILY_REVIEWS);
   const fresh = [];
   let station = null;
   const known = (jp) => state.learned?.[jp] || state.review?.[jp];
-  const lines = buildLines();
+  const all = buildLines();
+  const lines = [...all.filter((l) => l.group === group), ...all.filter((l) => l.group !== group)];
   const stations = flattenStations(lines).filter((s) => s.kind === 'lesson' && !state.completed?.[s.id]);
   for (const st of stations) {
     if (fresh.length >= DAILY_NEW) break;
