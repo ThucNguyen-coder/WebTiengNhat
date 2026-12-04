@@ -1,7 +1,8 @@
 # Trang "Quản lý nội dung"
 
 Giáo viên đăng nhập bằng Google, vào **Cài đặt > Quản lý nội dung** (hoặc mở `#/noi-dung`)
-để thêm, sửa, ẩn, xóa chủ đề, từ vựng (tab **Chủ đề & từ vựng**) và tình huống Truyền tin (tab **Truyền tin**).
+để thêm, sửa, ẩn, xóa chủ đề, từ vựng (tab **Chủ đề & từ vựng**), tình huống Truyền tin (tab **Truyền tin**)
+và link video, Form của trung tâm cho trang Lộ trình (tab **Lộ trình**).
 Lưu xong là xong: không cần Google Sheet, không cần Vercel.
 
 Học viên thấy nội dung mới ở lần **mở hoặc tải lại web** tiếp theo. Chỉ mục **Đã xuất bản** mới hiện cho học viên.
@@ -17,7 +18,12 @@ Học viên thấy nội dung mới ở lần **mở hoặc tải lại web** ti
    Chạy lại nhiều lần vẫn an toàn.
 3. Làm tương tự với tệp `supabase/relay.sql` (bảng cho Truyền tin). Phải chạy **sau** `content.sql`.
 
-> Đã chạy `content.sql` từ trước? Chỉ cần chạy thêm `supabase/relay.sql` (New query > dán toàn bộ > Run).
+4. Làm tương tự với `supabase/links.sql` (bảng cho trang Lộ trình), rồi `supabase/links-seed.sql`
+   (nạp sẵn 274 link trung tâm gửi, ở trạng thái Đã xuất bản). Cả hai chạy **sau** `content.sql`;
+   chạy lại `links-seed.sql` không tạo trùng.
+
+> Đã chạy `content.sql` từ trước? Chỉ cần chạy thêm các tệp còn thiếu (New query > dán toàn bộ > Run), theo thứ tự:
+> `relay.sql`, `links.sql`, `links-seed.sql`.
 
 ### 2. Cấp quyền quản trị cho chính bạn
 
@@ -102,6 +108,33 @@ hoặc **Chuyển về bản nháp** để ẩn tạm. **Xóa tình huống** kh
 
 Không đổi được mã tình huống sau khi tạo (tiến độ, tem của học viên gắn với mã này).
 
+### Lộ trình
+
+Trang **Lộ trình** (`#/lo-trinh`) cho học viên học theo giáo trình Minna no Nihongo của trung tâm: tab **Nhập môn**,
+**N5** (bài 1–25), **N4** (bài 26–50), **Luyện thi** (tab N3 tự hiện khi có link N3). Mỗi bài là một thẻ gom các link theo
+kỹ năng; học viên lọc theo kỹ năng và tick "đã làm" từng mục (dấu tick lưu trên máy của học viên).
+Lối vào: thanh bên trên máy tính; thẻ "Lộ trình Minna no Nihongo" ở đầu trang Học trên điện thoại.
+
+Mở tab **Lộ trình** trong trang quản lý:
+
+- Chọn **Phần** và **Bài** để xem. Mỗi dòng có kỹ năng, tiêu đề, link (bấm để thử), nhãn trạng thái.
+- **Thêm link:** bấm **Thêm link**, chọn phần, nhập số bài (để trống nếu là mục chung của cả phần, ví dụ các video
+  Nhập môn hay đề thi), chọn kỹ năng, dán link. Tiêu đề để trống thì dùng tên mặc định của kỹ năng
+  (ví dụ "Video bài học"). Link phải bắt đầu bằng `https://`; trang báo lỗi ngay dưới ô khi link sai dạng hoặc bài đó
+  đã có đúng link này. Mặc định link mới hiện cho học viên luôn; tắt **Cho học viên thấy** nếu muốn để nháp.
+- **Sửa:** bấm biểu tượng bút. **Ẩn/hiện:** bấm vào nhãn trạng thái. **Xóa:** biểu tượng thùng rác, rồi **Xóa hẳn**
+  (không hoàn tác được; muốn tạm ẩn thì bấm nhãn trạng thái).
+- Link YouTube (youtu.be, youtube.com) mở ngay trên web trong khung xem video. Google Form, Drive và link khác mở ở tab mới.
+- Mã kỹ năng: `bai-hoc` Bài học, `tu-vung` Từ vựng, `nghe` Nghe hiểu, `dap-an` Đáp án nghe, `renshuu-b` Renshuu B,
+  `kaiwa` Kaiwa, `luyen-kaiwa` Luyện Kaiwa, `bai-tap` Bài tập, `kiem-tra` Kiểm tra, `de-thi` Đề thi, `tai-lieu` Tài liệu.
+  Trong mỗi thẻ bài, các mục xếp theo đúng thứ tự này.
+
+Khi chủ đề từ vựng `minna-<số bài>` (ví dụ `minna-26`) **đã xuất bản** và có từ đã xuất bản, thẻ bài đó tự có thêm mục
+**Học từ vựng trên web** dẫn tới chủ đề. Chủ đề còn nháp thì mục này ẩn.
+
+Còn thiếu trong bảng tính của trung tâm (lúc nạp 04/12/2026): Renshuu B của N5, Renshuu B N4 bài 39, Kaiwa N4,
+Google Form cho từng bài. N5 bài 15 và 16 mục Luyện Kaiwa đang trùng một video (`Nuua8RIouF0`), cần trung tâm kiểm tra.
+
 ---
 
 ## Cách hoạt động (cho người lập trình)
@@ -122,6 +155,13 @@ Không đổi được mã tình huống sau khi tạo (tiến độ, tem của 
   Dòng nào không chơi được (thiếu nhân vật, thiếu ý chính…) bị bỏ qua; Bậc 1 thiếu thẻ từ thì chuyển sang Bậc 2.
 - Các quy tắc kiểm tra (`scenarioProblems`, `readingProblem`, `tilesMatch`…) nằm trong `src/data/sheetFormat.js`,
   dùng chung với bước nhập Google Sheet.
+- Lộ trình: bảng `content_links` (xem `supabase/links.sql`), RLS giống `content_topics`. Cột: `part`
+  (`nhap-mon`, `N5`, `N4`, `N3`, `luyen-thi`), `lesson` (trống = mục chung), `skill`, `title`, `url` (chỉ `https://`),
+  `sort_order`, `status`. Chỉ mục duy nhất `(part, lesson, skill, url)` chặn link trùng ở cùng chỗ.
+  Khác chủ đề và Truyền tin, link **không** nạp lúc mở web: trang `src/pages/Roadmap.jsx` tự tải khi được mở
+  (`fetchPublishedLinks` trong `src/lib/links.js`, tối đa 8 giây), hiện ngay bản lưu `konnichiwa-links-v1` nếu có,
+  mất mạng thì vẫn xem bản lưu đó. Dấu "đã làm" lưu ở `konnichiwa-roadmap-done-v1` (theo id link), chưa đồng bộ tài khoản.
+  Video nhúng từ `youtube-nocookie.com`, chỉ tải khi học viên bấm mở.
 
 
 ---

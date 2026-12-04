@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Star, RocketLaunch, Lock, Check, Fire, Lightning, BookOpenText, ChatsCircle, CaretDown, Stamp, ArrowsLeftRight,
   HandWaving, UsersThree, Clock, BowlFood, Train, Student, Briefcase, MapPin, CloudSun,
-  ShoppingCart, Heartbeat, House, Smiley, Sparkle, Suitcase, SoccerBall,
+  ShoppingCart, Heartbeat, House, Smiley, Sparkle, Suitcase, SoccerBall, Signpost, CaretRight,
 } from '@phosphor-icons/react';
 import { useProgress, go } from '../lib/store';
 import { buildLines, flattenStations } from '../lib/lines';
@@ -67,6 +67,14 @@ export default function Home() {
     <div className="page page--with-rail">
       <section aria-labelledby="map-title">
         <h1 id="map-title" className="sr-only">Bản đồ tuyến học</h1>
+        <a className="rm-entry" href="#/lo-trinh">
+          <span className="rm-entry-icon" aria-hidden="true"><Signpost size={24} weight="fill" /></span>
+          <span className="rm-entry-text">
+            <strong>Lộ trình Minna no Nihongo</strong>
+            <small>Video bài học, nghe hiểu, Kaiwa theo từng bài của trung tâm</small>
+          </span>
+          <CaretRight size={20} weight="bold" aria-hidden="true" />
+        </a>
         <TodayCards />
         <UnlockBar unlocked={unlocked} onChange={setUnlocked} />
         <div className="map">

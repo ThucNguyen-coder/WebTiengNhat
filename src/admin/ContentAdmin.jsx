@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowUp, ArrowDown, Plus, PencilSimple, Trash, Check, X, Eye,
-  DownloadSimple, UserPlus, Star, Info, BookOpen, Envelope, NotePencil,
+  DownloadSimple, UserPlus, Star, Info, BookOpen, Envelope, NotePencil, Signpost,
 } from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth';
 import { authEnabled } from '../lib/supabase';
@@ -15,6 +15,7 @@ import { useEditorRole } from '../lib/useEditorRole';
 import { StatusChip, Field, TONE_NAMES, LEVELS } from './shared';
 import RelayAdmin from './RelayAdmin';
 import FeedbackAdmin from './FeedbackAdmin';
+import LinksAdmin from './LinksAdmin';
 import './admin.css';
 
 function Gate({ title, children }) {
@@ -127,6 +128,15 @@ function Editor({ role, email }) {
     );
   }
 
+  if (tab === 'links') {
+    return (
+      <div className="page ad">
+        {top}
+        <LinksAdmin flash={flash} setError={setError} />
+      </div>
+    );
+  }
+
   if (tab === 'relay') {
     return (
       <div className="page ad">
@@ -200,7 +210,7 @@ function Head({ role }) {
       <div>
         <h1>Quản lý nội dung</h1>
         <p>
-          Thêm, sửa chủ đề, từ vựng và tình huống Truyền tin. Chỉ mục <strong>Đã xuất bản</strong> mới hiện cho học viên,
+          Thêm, sửa chủ đề, từ vựng, tình huống Truyền tin và link Lộ trình. Chỉ mục <strong>Đã xuất bản</strong> mới hiện cho học viên,
           ở lần mở hoặc tải lại web tiếp theo.
         </p>
       </div>
@@ -213,6 +223,7 @@ function Tabs({ tab, pick, role }) {
   const items = [
     { id: 'topics', label: 'Chủ đề & từ vựng', Icon: BookOpen },
     { id: 'relay', label: 'Truyền tin', Icon: Envelope },
+    { id: 'links', label: 'Lộ trình', Icon: Signpost },
     ...(role === 'admin' ? [{ id: 'feedback', label: 'Góp ý', Icon: NotePencil }] : []),
   ];
   return (

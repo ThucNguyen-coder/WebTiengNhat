@@ -130,3 +130,18 @@
 .quick:hover { border-color: var(--ink-3); }
 .quick--game > svg { color: var(--ai); }
 .quick--relay > svg { color: var(--matcha); }
+
+/* "Lộ trình" entry above the map */
+/* phones only: the desktop sidebar already has the link */
+.rm-entry { display: none; }
+@media (max-width: 860px) {
+  .rm-entry {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 14px;
+    border: 2px solid var(--ai); border-radius: var(--r-lg); background: var(--ai-tint);
+    color: var(--ink); text-decoration: none;
+  }
+  .rm-entry-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--ai); color: var(--on-ai); }
+  .rm-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+  .rm-entry-text small { color: var(--ink-2); font-size: 13px; }
+  .rm-entry > svg:last-child { flex: none; color: var(--ai); }
+}

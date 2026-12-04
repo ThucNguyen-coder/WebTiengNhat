@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import {
-  Path, Translate, BookOpenText, RocketLaunch, ChatsCircle, GearSix, Fire, Lightning,
+  Path, Signpost, Translate, BookOpenText, RocketLaunch, ChatsCircle, GearSix, Fire, Lightning,
 } from '@phosphor-icons/react';
 import { useProgress, useRoute } from './lib/store';
 import Home from './pages/Home';
@@ -11,6 +11,7 @@ import Settings from './pages/Settings';
 import Stamps from './pages/Stamps';
 import Review from './pages/Review';
 import Practice from './pages/Practice';
+import Roadmap from './pages/Roadmap';
 import SpaceGame from './game/SpaceGame';
 import RelayList from './relay/RelayList';
 import RelayPlay from './relay/RelayPlay';
@@ -21,8 +22,10 @@ import FeedbackButton from './components/Feedback';
 // Only teachers open this page, so it is downloaded on demand.
 const ContentAdmin = lazy(() => import('./admin/ContentAdmin'));
 
+// `wide`: sidebar only. The phone bottom bar keeps 5 items so it fits 360px; there "Lộ trình" is a card on the home page.
 const NAV = [
   { href: '#/', key: '', label: 'Học', Icon: Path },
+  { href: '#/lo-trinh', key: 'lo-trinh', label: 'Lộ trình', Icon: Signpost, wide: true },
   { href: '#/kana', key: 'kana', label: 'Chữ cái', Icon: Translate },
   { href: '#/vocab', key: 'vocab', label: 'Từ vựng', Icon: BookOpenText },
   { href: '#/game', key: 'game', label: 'Bắn chữ', Icon: RocketLaunch },
@@ -64,6 +67,7 @@ export default function App() {
   let page;
   switch (current) {
     case 'kana': page = <Kana />; break;
+    case 'lo-trinh': page = <Roadmap />; break;
     case 'vocab': page = <Vocab topicId={params[0]} />; break;
     case 'game': page = <SpaceGame topicId={params[0]} />; break;
     case 'relay': page = <RelayList />; break;
@@ -123,7 +127,7 @@ export default function App() {
         {current !== 'settings' && <AuthToast />}
 
         <nav className="bottom-nav" aria-label="Điều hướng chính">
-          {NAV.map(({ href, key, label, Icon }) => (
+          {NAV.filter((n) => !n.wide).map(({ href, key, label, Icon }) => (
             <a key={key} href={href} aria-current={current === key ? 'page' : undefined}>
               <Icon size={24} weight={current === key ? 'fill' : 'bold'} aria-hidden="true" />
               {label}
