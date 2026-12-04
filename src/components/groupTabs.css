@@ -1,0 +1,21 @@
+/* Topic group tabs, same look as the level tabs on the "Lộ trình" page. */
+.gt { margin: 4px 0 14px; }
+.gt-tabs {
+  display: inline-flex; gap: 4px; padding: 4px;
+  border-radius: 14px; background: var(--surface-2); max-width: 100%;
+}
+.gt-tab {
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink-2); font-weight: 800; font-size: 16px; cursor: pointer; white-space: nowrap;
+}
+.gt-tab:hover { color: var(--ink); }
+.gt-tab[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.gt-tab:focus-visible { outline-offset: 1px; }
+.gt-hint { margin: 8px 2px 0; color: var(--ink-2); font-size: 14px; }
+.gt-count { font-weight: 800; color: var(--ink); white-space: nowrap; }
+.gt-count::before { content: '· '; font-weight: 400; color: var(--ink-2); }
+
+@media (max-width: 560px) {
+  .gt-tabs { display: flex; width: 100%; }
+  .gt-tab { flex: 1; padding: 0 6px; font-size: 15px; white-space: normal; line-height: 1.2; }
+}

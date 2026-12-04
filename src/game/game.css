@@ -151,6 +151,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); color: #e2e4ff; font-weight: 700;
 }
 .g-chip[aria-pressed='true'] { background: #ffd166; color: #1a1640; border-color: #ffd166; }
+.g-chip--num { min-width: 44px; padding: 0 10px; font-variant-numeric: tabular-nums; }
 .g-diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .g-diff-btn {
   display: flex; flex-direction: column; gap: 2px; text-align: left;

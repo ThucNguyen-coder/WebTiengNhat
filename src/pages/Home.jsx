@@ -6,6 +6,8 @@ import {
 } from '@phosphor-icons/react';
 import { useProgress, go } from '../lib/store';
 import { buildLines, flattenStations } from '../lib/lines';
+import { topicGroups, useGroup } from '../lib/groups';
+import GroupTabs from '../components/GroupTabs';
 import { Daru, ProgressRing } from '../components/Bits';
 import { SignInPrompt } from '../components/Account';
 import ProgressWidget from '../components/ProgressWidget';
@@ -39,14 +41,18 @@ export default function Home() {
   const [manual, setManual] = useState({}); // topicId -> true/false once the user toggles a line
 
   const { unlocked, setUnlocked } = useUnlockAll();
-  const lines = buildLines();
+  const [group, setGroup] = useGroup(p.completed);
+  const groups = topicGroups();
+  const allLines = buildLines();
+  // Each group is its own map: lines, order and locks only count the chosen group.
+  const lines = allLines.filter((l) => l.group === group);
   const stations = flattenStations(lines);
   const currentIdx = stations.findIndex((s) => !p.completed[s.id]);
   const finished = currentIdx === -1;
   const currentLine = finished ? lines.length - 1 : lines.findIndex((l) => l.topic.id === stations[currentIdx].line.topic.id);
   const goalMet = p.dailyXp >= p.dailyGoal;
   const learnedCount = Object.keys(p.learned).length;
-  const stampCount = stations.filter((s) => p.completed[s.id]).length;
+  const stampCount = flattenStations(allLines).filter((s) => p.completed[s.id]).length;
 
   // The line being studied and the next one are open; every other line folds into one row.
   const isOpen = (line, i) => manual[line.topic.id] ?? (i === currentLine || i === currentLine + 1);
@@ -77,7 +83,8 @@ export default function Home() {
         </a>
         <TodayCards />
         <UnlockBar unlocked={unlocked} onChange={setUnlocked} />
-        <div className="map">
+        <GroupTabs groups={groups} value={group} onChange={setGroup} label="Nhóm tuyến" panelId="map-panel" />
+        <div className="map" id="map-panel" {...(groups.length > 1 ? { role: 'tabpanel', 'aria-labelledby': `gt-tab-${group}` } : {})}>
           {lines.map((line, li) => {
             const t = line.topic;
             const doneHere = line.stations.filter((s) => p.completed[s.id]).length;
@@ -121,7 +128,7 @@ export default function Home() {
                 </div>
 
                 {expanded && (
-                  <ol className="stations" id={`stations-${t.id}`}>
+                  <ol className={`stations${line.stations.length > 8 ? ' is-dense' : ''}`} id={`stations-${t.id}`}>
                     {line.stations.map((st, si) => {
                       const idx = indexOf(st.id);
                       const done = !!p.completed[st.id];
@@ -171,8 +178,10 @@ export default function Home() {
         </div>
         {finished && (
           <div className="panel" style={{ marginTop: 20 }}>
-            <strong>Bạn đã đi hết mọi tuyến.</strong>
-            <p className="muted">Hãy ôn lại bằng game Bắn chữ hoặc luyện Truyền tin.</p>
+            <strong>{groups.length > 1 ? 'Bạn đã đi hết các tuyến trong nhóm này.' : 'Bạn đã đi hết mọi tuyến.'}</strong>
+            <p className="muted">
+              {groups.length > 1 ? 'Chọn nhóm khác ở trên, hoặc ' : 'Hãy '}ôn lại bằng game Bắn chữ hoặc luyện Truyền tin.
+            </p>
           </div>
         )}
       </section>

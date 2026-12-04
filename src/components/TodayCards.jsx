@@ -4,10 +4,12 @@ import { Play, Clock, ArrowCounterClockwise, CheckCircle } from '@phosphor-icons
 import { useProgress } from '../lib/store';
 import { planDaily, estimateMinutes, hardWords, today } from '../lib/review';
 import DayStrip from './DayStrip';
+import { useGroup } from '../lib/groups';
 
 export default function TodayCards() {
   const p = useProgress();
-  const plan = useMemo(() => planDaily(p), [p.review, p.learned, p.completed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [group] = useGroup(p.completed);
+  const plan = useMemo(() => planDaily(p, today(), group), [p.review, p.learned, p.completed, group]); // eslint-disable-line react-hooks/exhaustive-deps
   const hardCount = useMemo(() => hardWords(p.review, 99).length, [p.review]);
   const doneToday = p.dayStamps.includes(today());
   const mins = estimateMinutes(plan);
