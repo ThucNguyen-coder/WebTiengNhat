@@ -104,6 +104,33 @@ Không đổi được mã tình huống sau khi tạo (tiến độ, tem của 
 
 ---
 
+## Từ vựng N4 theo bài Minna no Nihongo
+
+`supabase/seed-n4-minna.sql` tạo 25 chủ đề **Bài 26** đến **Bài 50** (mã `minna-26` … `minna-50`) kèm từ vựng,
+tất cả ở dạng **bản nháp**. Danh sách từ đã sửa tay và đã bỏ: [tu-vung-n4-can-xem.md](tu-vung-n4-can-xem.md).
+
+**Nạp (quản trị viên, một lần):**
+
+1. Làm xong **Cài đặt lần đầu** ở trên trước, nhất là bước **3. Chép nội dung có sẵn vào kho**. Nếu nạp file này
+   vào kho còn trống thì nút **Chép** không hiện nữa, và khi xuất bản bài đầu tiên học viên sẽ mất các chủ đề cũ.
+2. Supabase > **SQL Editor** > **New query**, dán toàn bộ file, bấm **Run**.
+
+Chạy lại không tạo trùng: chủ đề và từ đã có được giữ nguyên (kể cả phần đã sửa, đã xuất bản).
+Từ đã xóa, hoặc đã đổi chữ Nhật, sẽ được thêm lại thành bản nháp.
+
+**Xuất bản từng bài** (mỗi khi lớp học tới), trong trang **Quản lý nội dung**, tab **Chủ đề & từ vựng**:
+
+1. Mở chủ đề **Bài …**, xem lại các từ.
+2. Bấm **Xuất bản N từ nháp**.
+3. Bật **Xuất bản chủ đề**, bấm **Lưu thay đổi**. Học viên thấy bài ở lần mở web tiếp theo.
+
+Nên mở dần từng bài: bản đồ tuyến chưa chia theo trình độ, xuất bản cả 25 bài một lúc sẽ rất dài.
+
+**Khi trung tâm gửi file Excel mới** (người lập trình): `node scripts/run.mjs scripts/n4-to-sql.mjs "đường dẫn .xlsx"`
+tạo lại file SQL và danh sách cần xem. File SQL chỉ **thêm** từ còn thiếu, không sửa hay xóa từ đã nạp.
+
+---
+
 ## Cách hoạt động (cho người lập trình)
 
 - Bảng: `content_topics`, `content_words`, `content_editors` (xem `supabase/content.sql`). RLS: ai cũng đọc được
