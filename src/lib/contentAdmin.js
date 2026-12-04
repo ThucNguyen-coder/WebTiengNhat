@@ -11,6 +11,9 @@ export function explain(error) {
   if ((code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) && /content_relay/.test(msg)) {
     return 'Chưa có bảng Truyền tin trên Supabase. Người quản trị cần chạy tệp supabase/relay.sql trong SQL Editor.';
   }
+  if ((code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) && /content_links/.test(msg)) {
+    return 'Chưa có bảng Lộ trình trên Supabase. Người quản trị cần chạy tệp supabase/links.sql (rồi links-seed.sql) trong SQL Editor.';
+  }
   if ((code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) && /feedback/.test(msg)) {
     return 'Chưa có bảng góp ý trên Supabase. Người quản trị cần chạy tệp supabase/feedback.sql trong SQL Editor.';
   }
@@ -18,6 +21,7 @@ export function explain(error) {
     return 'Chưa có bảng nội dung trên Supabase. Người quản trị cần chạy tệp supabase/content.sql trong SQL Editor.';
   }
   if (code === '23505') return 'Đã có mục này rồi (bị trùng).';
+  if (code === '23514') return 'Có ô chưa đúng quy định (ví dụ link phải bắt đầu bằng https://, không có dấu cách).';
   if (code === '42501' || /row-level security|permission/i.test(msg)) return 'Tài khoản này không có quyền làm việc này.';
   if (/fetch|network/i.test(msg)) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
   return `Có lỗi: ${msg}`;
@@ -139,6 +143,21 @@ export async function importScenarios(scenarios) {
   ok(await supabase.from('content_relay').upsert(rows, { onConflict: 'id', ignoreDuplicates: true }));
   return rows.length;
 }
+
+/* ---------- "Lộ trình" links (see supabase/links.sql) ---------- */
+
+export const loadLinks = async () =>
+  fetchAll(() => supabase.from('content_links').select('*').order('part').order('lesson').order('sort_order').order('created_at'));
+
+export const insertLink = async (row) => ok(await supabase.from('content_links').insert(row).select().single());
+
+export const updateLink = async (id, fields) =>
+  ok(await supabase.from('content_links').update(fields).eq('id', id).select().single());
+
+export const deleteLink = async (id) => ok(await supabase.from('content_links').delete().eq('id', id));
+
+export const publishLinks = async (ids) =>
+  ok(await supabase.from('content_links').update({ status: 'published' }).in('id', ids).select());
 
 /* ---------- feedback (admins only, see supabase/feedback.sql) ---------- */
 
